@@ -13,7 +13,6 @@
 - `git push`, in any form.
 - The final commit that closes a session's work. Stop when the branch is ready and hand it to the user.
 - `merge`, `rebase`, branch deletion, `reset --hard`, `clean -fdx`, or anything else that leaves the working tree or rewrites shared history — unless the user asks for it by name.
-- Commit directly to `main`/`master` without the user's explicit say-so.
 
 ## In plans and prompts
 

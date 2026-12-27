@@ -26,13 +26,14 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 
 - The architectural path ends at an approved spec, then goes straight to implementation, with subagents only for large, independent tasks. No `writing-plans` handoff, no plan mode.
 - Specs are saved to `.claude/plans/` and not auto-committed.
-- Visual companion (browser server) and spec reviewer prompt removed.
+- Visual companion (browser server), spec reviewer prompt, process flowchart, red flags table, and general design advice removed.
 
 ## Hooks
 
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
+- Block subagents from running on Fable, whether requested or inherited from the session
 - Send notifications at the end of long-running turns
 - Fire OS notifications for permission prompts (macOS)
 
