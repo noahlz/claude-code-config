@@ -57,7 +57,7 @@ Install `terminal-notifier` (`brew install terminal-notifier`) for grouped alert
 
 ### Voice customization (macOS)
 
-By default, stop-notifications use the system voice set in System Settings. To override, create `~/.claude/say-voice` with a voice name (e.g., `Fred`, `Victoria`), or use the `set-voice` CLI command to list available voices, pick randomly, or set a specific voice.
+By default, stop-notifications use the system voice set in System Settings. To override, create `~/.claude/say-voice` with a voice name (e.g., `Fred`, `Victoria`), or use the `set-voice` skill to list available voices, pick randomly, or set a specific voice.
 
 ## Installation 
 

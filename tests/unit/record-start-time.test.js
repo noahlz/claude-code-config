@@ -1,7 +1,7 @@
 import { describe, test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, unlinkSync, mkdirSync, rmSync, mkdtempSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, unlinkSync, mkdirSync, rmSync, mkdtempSync, utimesSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -43,6 +43,19 @@ describe('record-start-time.sh', () => {
     assert.ok(existsSync(TEMP_FILE), `Expected ${TEMP_FILE} to exist`);
     const ts = parseInt(readFileSync(TEMP_FILE, 'utf8').trim(), 10);
     assert.ok(Number.isInteger(ts) && ts > 0, `Expected a valid Unix timestamp, got: ${ts}`);
+  });
+
+  test('removes only pending-tool files older than a week', () => {
+    const pendingDir = join(testHome, '.claude', 'tmp');
+    const files = { old: 'pending-tool-old', recent: 'pending-tool-recent', unrelated: 'other-old' };
+    const tenDaysAgo = Date.now() / 1000 - 10 * 24 * 60 * 60;
+    mkdirSync(pendingDir);
+    for (const name of Object.values(files)) writeFileSync(join(pendingDir, name), 'Bash');
+    for (const name of [files.old, files.unrelated]) utimesSync(join(pendingDir, name), tenDaysAgo, tenDaysAgo);
+
+    assert.equal(runHook('whatever').status, 0);
+
+    assert.deepEqual(readdirSync(pendingDir).sort(), [files.unrelated, files.recent].sort());
   });
 
   test('"implement" → writes Implementation', () => {
