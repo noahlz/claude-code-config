@@ -5,7 +5,7 @@ Before an action in this table, read the linked file unless it is already in con
 | Before you... | Read |
 |---------------|---------------|
 | Write or edit code | [`./references/coding.md`](./references/coding.md) |
-| Write or fix tests | [`./references/testing.md`](./references/testing.md) |
+| Write, fix or run tests | [`./references/testing.md`](./references/testing.md) |
 | Dispatch a subagent | [`./references/subagent-development.md`](./references/subagent-development.md) |
 | Run `npm install`/`npm build` or debug Node failures | [`./references/npm.md`](./references/npm.md) |
 
