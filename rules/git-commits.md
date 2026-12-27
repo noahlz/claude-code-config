@@ -5,8 +5,8 @@
 ## What agents may do
 
 - **Read-only git is unrestricted** – `status`, `diff`, `log`, `show`, `rev-parse`, `merge-base` – in the main conversation and in subagents.
-- **Inside a git worktree, agents may commit.** Both the orchestrator and subagents may commit work in progress to the worktree's own branch. Use plain `git commit` for these checkpoint commits, not a commit skill. Commit at the checkpoints the spec or plan marks; those messages are where drift evidence, before/after counts, and deliberate corrections get recorded.
-- Outside a worktree, commit only at checkpoints the spec or plan marks, and only on a branch that is not the user's landing branch.
+- **Autonomous coding subagents may make checkpoint commits in a long-running worktree** – work in progress, committed to that worktree's own branch at the checkpoints the spec or plan marks. Use plain `git commit`, not a commit skill. Record drift evidence, before/after counts, and deliberate corrections in the message.
+- **The main interactive session commits only when the user asks**, on any branch or worktree. A commit point marked in a spec or plan is not a request: stop and report that the work is ready.
 
 ## What agents never do
 
@@ -16,4 +16,4 @@
 
 ## In specs, plans, and prompts
 
-Mark commit points explicitly; unmarked steps do not commit. In subagent prompts, say whether the subagent commits – inside a worktree it may, and its commits belong to that worktree's branch.
+Mark commit points explicitly for worktree subagents. Unmarked steps do not commit. In subagent prompts, say whether the subagent commits.
