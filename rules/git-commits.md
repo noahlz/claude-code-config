@@ -1,11 +1,11 @@
 # Git Commit Policy
 
-**The user owns what lands.** The final commit and the push are theirs to make or to ask for. Commit with the `commit-with-costs` skill so session cost metrics reach the commit trailers.
+**The user owns what gets merged.** The final commit and the push are theirs to make or to ask for.
 
 ## What agents may do
 
 - **Read-only git is unrestricted** – `status`, `diff`, `log`, `show`, `rev-parse`, `merge-base` – in the main conversation and in subagents.
-- **Inside a git worktree, agents may commit.** Both the orchestrator and subagents may commit work in progress to the worktree's own branch. Commit at the checkpoints the spec or plan marks; those messages are where drift evidence, before/after counts, and deliberate corrections get recorded.
+- **Inside a git worktree, agents may commit.** Both the orchestrator and subagents may commit work in progress to the worktree's own branch. Use plain `git commit` for these checkpoint commits, not a commit skill. Commit at the checkpoints the spec or plan marks; those messages are where drift evidence, before/after counts, and deliberate corrections get recorded.
 - Outside a worktree, commit only at checkpoints the spec or plan marks, and only on a branch that is not the user's landing branch.
 
 ## What agents never do

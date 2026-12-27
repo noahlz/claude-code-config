@@ -1,6 +1,7 @@
 #!/bin/bash
 # Blocks pipe-to-tee and destructive SQL commands hard (exit 2). Claude must ask user first.
-# Git and rm patterns are handled by dedicated scripts with `if` conditions in settings.hooks.json.
+# Git and rm patterns are handled by dedicated scripts. Those have no `if` filter in
+# settings.hooks.json, because `Bash(rm *)` skips full paths such as /bin/rm.
 
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')

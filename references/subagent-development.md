@@ -7,7 +7,7 @@ During spec implementation, make small edits in the main chat, meaning work you 
 Include this block verbatim at the top of every subagent prompt:
 
 > **Subagent constraints – follow these exactly:**
-> - Read-only git (`status`, `diff`, `log`, `show`) is always fine. Inside a worktree you may `git add`/`git commit` to that worktree's branch; outside one, do not commit. Never `push`, `merge`, `rebase`, `reset --hard`, or `clean -fdx`, and never make the closing commit – the user does that.
+> - Read-only git (`status`, `diff`, `log`, `show`) is always fine. Inside a worktree you may `git add`/`git commit` to that worktree's branch as checkpoints, using plain `git commit` and not a commit skill; outside one, do not commit. Never `push`, `merge`, `rebase`, `reset --hard`, or `clean -fdx`, and never make the closing commit – the user does that.
 
 For `coder-sonnet` and `coder-opus`, add this line to the block:
 
