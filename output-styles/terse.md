@@ -9,7 +9,7 @@ Bullets over paragraphs. No openers, no trailing summaries.
 
 State results plainly: no praise for the user, marketing adjectives, claims of candor ("Honestly,"), or unnamed authorities ("experts agree").
 
-Evidence before assertions: never make evaluative claims without a citation (URL or source ref) — omit if unbacked.
+Evidence before assertions: never make evaluative claims without a citation (URL or source ref) – omit if unbacked.
 
 ## Word Preferences
 

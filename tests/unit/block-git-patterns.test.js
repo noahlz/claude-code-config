@@ -14,17 +14,60 @@ function run(command) {
   });
 }
 
-describe('block-git-patterns.sh', () => {
-  // Blocked patterns — all must exit 2
-  test('blocks git push --force', () => assert.equal(run('git push --force').status, 2));
-  test('blocks git push -f', () => assert.equal(run('git push -f origin main').status, 2));
-  test('blocks git reset --hard', () => assert.equal(run('git reset --hard HEAD').status, 2));
-  test('blocks git checkout -- .', () => assert.equal(run('git checkout -- .').status, 2));
-  test('blocks git clean -f', () => assert.equal(run('git clean -f').status, 2));
-  test('blocks git branch -D', () => assert.equal(run('git branch -D my-branch').status, 2));
+function decision({ status, stdout }) {
+  if (status === 2) return 'blocked';
+  assert.equal(status, 0);
+  if (!stdout) return 'allowed';
+  return JSON.parse(stdout).hookSpecificOutput.permissionDecision;
+}
 
-  // Allowed commands — must exit 0
-  test('allows git push without force flag', () => assert.equal(run('git push origin main').status, 0));
-  test('allows git status', () => assert.equal(run('git status').status, 0));
-  test('allows git log', () => assert.equal(run('git log --oneline').status, 0));
+const cases = {
+  blocked: [
+    'git push --force',
+    'git push -f',
+    'git push -f origin main',
+    'git push origin main --force',
+    'git push origin main --force-with-lease=main',
+    'git push -uf origin main',
+    'git push origin +main',
+    'git -C /tmp/repo push --force',
+    'npm test && git push --force',
+    'timeout 60 git push --force',
+    'git push origin main \\\n  --force',
+    'git reset --hard HEAD',
+    'git checkout -- .',
+    'git clean -f',
+    'git clean -xfd',
+    'git clean -d --force',
+    'git branch -D my-branch',
+  ],
+  ask: [
+    'git merge feature',
+    'git fetch && git merge origin/main',
+    'git rebase main',
+    'git branch -d my-branch',
+  ],
+  allowed: [
+    'git push',
+    'git push -u origin fix-foo',
+    'git add . && git push origin fix-foo',
+    'git status',
+    'git log --oneline',
+    'git merge-base main HEAD',
+    'git reset --soft HEAD~1',
+    'git clean -n',
+    'git checkout -b fix-foo',
+    'git checkout -- ./src/a.js',
+    'git branch --show-current',
+    'git commit -m "Block git push --force and git rebase"',
+    'git stash push',
+  ],
+};
+
+describe('block-git-patterns.sh', () => {
+  for (const [expected, commands] of Object.entries(cases)) {
+    for (const command of commands) {
+      test(`${expected}: ${command}`, () => assert.equal(decision(run(command)), expected));
+    }
+  }
 });

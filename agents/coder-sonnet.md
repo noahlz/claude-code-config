@@ -1,6 +1,6 @@
 ---
 name: coder-sonnet
-description: Implementation subagent for mechanical, well-specified work — writing tests, applying a change described in the prompt, enumerating or transcribing from source. Use when the dispatch prompt already contains the decisions and the subagent's job is to carry them out correctly.
+description: Implementation subagent for well-specified work that needs some reading of surrounding code – writing tests, applying a change described in the prompt, enumerating or transcribing from source. Use when the dispatch prompt makes the main decisions and existing code settles the remaining details.
 model: sonnet
 effort: medium
 ---

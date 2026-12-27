@@ -1,6 +1,6 @@
 ---
 name: judge-opus
-description: Opus subagent for high-stakes judgment batches whose failure mode is silent — triaging test coverage before a deletion, classifying cases where a wrong call still leaves a green suite, deciding what behavior survives a refactor. Use when nothing downstream will catch a wrong answer.
+description: Opus subagent for high-stakes judgment batches whose failure mode is silent – triaging test coverage before a deletion, classifying cases where a wrong call still leaves a green suite, deciding what behavior survives a refactor. Use when nothing downstream will catch a wrong answer.
 model: opus
 effort: high
 ---

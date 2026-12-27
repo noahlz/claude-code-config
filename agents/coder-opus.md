@@ -1,6 +1,6 @@
 ---
 name: coder-opus
-description: Implementation subagent for work that needs judgment — refactoring, non-obvious business logic, or a batch of individual decisions where a wrong call is expensive and silent. Use when the dispatch prompt states the goal and the criteria but cannot state the answers.
+description: Implementation subagent for work that needs judgment – refactoring, non-obvious business logic, or a batch of individual decisions where a wrong call is expensive and silent. Use when the dispatch prompt states the goal and the criteria but cannot state the answers.
 model: opus
 effort: medium
 ---

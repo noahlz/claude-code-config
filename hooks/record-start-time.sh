@@ -1,5 +1,5 @@
 #!/bin/bash
-# Records turn start time per session for the say-on-stop hook.
+# Records turn start time per session for the notify-on-stop hook.
 # Also detects implementation tasks and writes label to current-task.
 
 INPUT=$(cat)
