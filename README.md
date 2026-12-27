@@ -34,7 +34,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
-- Block force pushes and other destructive git commands, and ask before any merge, rebase, or branch deletion
+- Block force pushes and other destructive git commands, and ask before any merge, rebase, or branch deletion (local or remote)
 - Block subagents from running on Fable, whether requested or inherited from the session
 - Send notifications at the end of long-running turns
 - Fire OS notifications for permission prompts (macOS)
@@ -57,7 +57,7 @@ Install `terminal-notifier` (`brew install terminal-notifier`) for grouped alert
 
 ### Voice customization (macOS)
 
-By default, stop-notifications use the system voice set in System Settings. To override, create `~/.claude/voice` with a voice name (e.g., `Fred`, `Victoria`), or use the `set-voice` CLI command to list available voices, pick randomly, or set a specific voice.
+By default, stop-notifications use the system voice set in System Settings. To override, create `~/.claude/say-voice` with a voice name (e.g., `Fred`, `Victoria`), or use the `set-voice` CLI command to list available voices, pick randomly, or set a specific voice.
 
 ## Installation 
 
@@ -77,6 +77,7 @@ If you want to use it:
 ### Prerequisites
 
 - Node.js >= 18 (installation and test suite)
+- `jq` and `perl` (hooks)
 - macOS, Windows, or Linux (notifications are cross-platform)
 
 ### Installation Instructions

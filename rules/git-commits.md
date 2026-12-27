@@ -1,6 +1,6 @@
 # Git Commit Policy
 
-**The user owns what lands.** The final commit and the push are theirs to make or to ask for. Commit with the `commit-with-costs` skill so session cost metrics reach the commit trailers.
+**The user owns what gets merged.** The final commit and the push are theirs to make or to ask for. When the user asks for a commit in the main conversation, use the `commit-with-costs` skill so session cost metrics reach the commit trailers. For checkpoint and subagent commits, use plain `git commit`, since the skill stops for approval.
 
 ## What agents may do
 

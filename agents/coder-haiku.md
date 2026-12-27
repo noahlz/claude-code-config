@@ -1,6 +1,6 @@
 ---
 name: coder-haiku
-description: Implementation subagent for zero-judgment coding – mechanical migrations, renames and find-replace across files, boilerplate, or logic whose exact behavior the prompt spells out (signatures, inputs, outputs, edge cases). Use when every decision is already in the dispatch prompt and a wrong result would fail the check the prompt names. If the work needs intent inferred from surrounding code, use coder-sonnet. If it needs choosing between approaches, use coder-opus.
+description: Implementation subagent for zero-judgment coding – mechanical migrations, renames and find-replace across files, boilerplate, or logic whose exact behavior the prompt spells out (signatures, inputs, outputs, edge cases). Takes one action per dispatch, across any number of files, and refuses prompts with more. Use when every decision is already in the dispatch prompt and a wrong result would fail the check the prompt names. If the work needs intent inferred from surrounding code, use coder-sonnet. If it needs choosing between approaches, use coder-opus.
 model: haiku
 effort: medium
 ---

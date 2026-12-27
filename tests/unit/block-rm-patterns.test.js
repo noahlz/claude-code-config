@@ -14,12 +14,37 @@ function run(command) {
   });
 }
 
-describe('block-rm-patterns.sh', () => {
-  // Blocked patterns — all must exit 2
-  test('blocks rm -rf', () => assert.equal(run('rm -rf /tmp/test').status, 2));
-  test('blocks rm -fr', () => assert.equal(run('rm -fr /tmp/test').status, 2));
+const cases = {
+  blocked: [
+    'rm -rf /tmp/test',
+    'rm -fr /tmp/test',
+    'rm -Rf /tmp/test',
+    'rm -rfv /tmp/test',
+    'rm -vrf /tmp/test',
+    'rm -r -f /tmp/test',
+    'rm -f -r /tmp/test',
+    'rm --recursive --force /tmp/test',
+    'rm /tmp/test -rf',
+    '/bin/rm -rf /tmp/test',
+    'ls | xargs rm -rf',
+    'bash -c "rm -rf /tmp/test"',
+  ],
+  allowed: [
+    'rm file.txt',
+    'rm -f file.txt',
+    'rm -r dir',
+    'rm -f a; ls -r',
+    'rm -f my-rf-file',
+    'docker run --rm -f x -r y',
+    'git commit -m "Block rm -rf"',
+    'ls -la',
+  ],
+};
 
-  // Allowed commands — must exit 0
-  test('allows simple rm without -rf/-fr', () => assert.equal(run('rm file.txt').status, 0));
-  test('allows ls', () => assert.equal(run('ls -la').status, 0));
+describe('block-rm-patterns.sh', () => {
+  for (const [expected, commands] of Object.entries(cases)) {
+    for (const command of commands) {
+      test(`${expected}: ${command}`, () => assert.equal(run(command).status, expected === 'blocked' ? 2 : 0));
+    }
+  }
 });
