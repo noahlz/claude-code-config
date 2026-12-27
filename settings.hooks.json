@@ -14,15 +14,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/block-git-patterns.sh"
+            "command": "~/.claude/hooks/block-git-patterns.sh",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/block-rm-patterns.sh"
+            "command": "~/.claude/hooks/block-rm-patterns.sh",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/block-bash-patterns.sh"
+            "command": "~/.claude/hooks/block-bash-patterns.sh",
+            "onFailure": "block"
           }
         ]
       },
@@ -31,7 +34,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/block-fable-subagents.sh"
+            "command": "~/.claude/hooks/block-fable-subagents.sh",
+            "onFailure": "block"
           }
         ]
       },
