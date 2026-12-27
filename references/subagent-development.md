@@ -2,7 +2,7 @@
 
 ## Dispatch Rules
 
-**NEVER write code from the main chat during spec implementation** – initial implementation, review-loop fixes, or "quick" fixes. Dispatch a `coder-*` subagent. **Exception:** ad-hoc user code requests outside spec implementation.
+During spec implementation, make small edits in the main chat, meaning work you could finish in a handful of tool calls. Dispatch a `coder-*` subagent for large independent tasks or bulk mechanical changes.
 
 Include this block verbatim at the top of every subagent prompt:
 
@@ -30,7 +30,7 @@ State the objective, the exact files or sites, the expected output, and the chec
 
 ### Parallel Dispatch
 
-Two or more tasks with no shared state: dispatch in parallel. Don't serialize independent work.
+Two or more tasks worth dispatching, with no shared state: dispatch in parallel.
 
 ### Pre-read before dispatch
 
@@ -56,6 +56,6 @@ Tasks that only connect existing pieces without introducing new logic (e.g. find
 ### Logic changes — require spec review. Structural changes — require code quality review.
 
 - Combine spec + quality review into one pass for small modules (under ~400 lines, 3 or fewer files).
-- **Bundle all review fixes into a single subagent dispatch** with all issues listed. Never fix some issues manually and farm out the rest.
+- Make small review fixes in the main chat. If the fixes are large enough to dispatch, send them all to one subagent with every issue listed.
 
 - Reference [`references/typescript.md`](typescript.md) when working in TypeScript projects.

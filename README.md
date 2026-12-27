@@ -24,7 +24,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 
 **Changes from upstream:**
 
-- The architectural path ends at an approved spec, then goes straight to implementation via subagents. No `writing-plans` handoff, no plan mode.
+- The architectural path ends at an approved spec, then goes straight to implementation, with subagents only for large, independent tasks. No `writing-plans` handoff, no plan mode.
 - Specs are saved to `.claude/plans/` and not auto-committed.
 - Visual companion (browser server) and spec reviewer prompt removed.
 
