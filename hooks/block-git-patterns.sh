@@ -1,7 +1,9 @@
 #!/bin/bash
 # Enforces rules/git-commits.md on Bash calls:
 # - Destructive git commands are blocked (exit 2).
-# - Pushing, merging, rebasing, and deleting branches prompt the user ("ask").
+# - Merging, rebasing, and deleting branches prompt the user ("ask").
+# - Plain pushes run without a prompt: a hook can't tell whether the user asked for one, so the
+#   policy covers that.
 
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
@@ -22,7 +24,7 @@ BLOCKED_PATTERNS=(
   "branch${ARGS}-[a-zA-Z]*D[a-zA-Z]*"
 )
 
-ASK_PATTERN="(push|merge|rebase|branch${ARGS}(-d|--delete))"
+ASK_PATTERN="(merge|rebase|branch${ARGS}(-d|--delete))"
 
 for pattern in "${BLOCKED_PATTERNS[@]}"; do
   if echo "$COMMAND" | grep -qE "${GIT}${pattern}${END}"; then
@@ -35,7 +37,7 @@ if echo "$COMMAND" | grep -qE "${GIT}${ASK_PATTERN}${END}"; then
   jq -n '{hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "ask",
-    permissionDecisionReason: "Git policy: pushes, merges, rebases, and branch deletion need your approval."
+    permissionDecisionReason: "Git policy: merges, rebases, and branch deletion need your approval."
   }}'
 fi
 

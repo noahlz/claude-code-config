@@ -42,14 +42,15 @@ const cases = {
     'git branch -D my-branch',
   ],
   ask: [
-    'git push',
-    'git push -u origin fix-foo',
-    'git add . && git push origin main',
     'git merge feature',
+    'git fetch && git merge origin/main',
     'git rebase main',
     'git branch -d my-branch',
   ],
   allowed: [
+    'git push',
+    'git push -u origin fix-foo',
+    'git add . && git push origin fix-foo',
     'git status',
     'git log --oneline',
     'git merge-base main HEAD',
