@@ -5,8 +5,6 @@
 
 source "$(dirname "$0")/notify-lib.sh"
 
-INPUT=$(cat)
-
 notify "Task failed."
 
 exit 0

@@ -13,7 +13,7 @@
 #
 # Config files:
 #   ~/.claude/say-voice        - one line containing a macOS voice name (e.g. "Samantha")
-#                                Set via the set-say-voice skill. CLAUDE_SAY_VOICE takes precedence.
+#                                Set via the set-voice skill. CLAUDE_SAY_VOICE takes precedence.
 #
 # Audio for permission notifications (notify_visual):
 #   Plays /System/Library/Sounds/Blow.aiff — a classic short notification tone.
@@ -22,7 +22,7 @@
 #   terminal-notifier (brew install terminal-notifier)
 #     When installed, notify_visual uses it for better permission-prompt UX:
 #       - grouping (-group) — new notifications replace prior ones
-#       - click-to-focus (-execute/-activate) — opens the originating pane/app
+#       - click-to-focus (-activate) — brings the terminal app to the front
 #     If missing, falls back to osascript `display notification`.
 #     (Note: macOS 11+ restricts third-party tools from setting a custom icon;
 #     the banner uses terminal-notifier's own icon. This is a platform limit.)

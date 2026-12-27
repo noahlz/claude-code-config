@@ -4,7 +4,7 @@
 # the user is in another terminal and would otherwise miss the prompt.
 #
 # Notification body priority:
-#   1. Tool name from /tmp/claude-pending-tool-<session_id> written by the
+#   1. Tool name from ~/.claude/tmp/pending-tool-<session_id> written by the
 #      companion record-pending-tool.sh PreToolUse hook (most reliable source)
 #   2. Tool name parsed from .message ("Claude needs your permission to use X")
 #   3. Tool name from the last assistant message in the transcript (covers
@@ -35,7 +35,7 @@ extract_tool_name_from_message() {
   echo "$1" | sed -n 's/.*to use \([A-Za-z_][A-Za-z0-9_]*\).*/\1/p'
 }
 
-# Strategy 2: read the last assistant message's tool_use from the transcript.
+# Strategy 3: read the last assistant message's tool_use from the transcript.
 # For deferred tools (e.g. AskUserQuestion) Claude Code sends a generic .message,
 # but the assistant message with the tool_use is written to transcript just before
 # the hook fires. ToolSearch is excluded — it is always a schema-load intermediary,
@@ -104,7 +104,7 @@ fi
 if [ -n "$TOOL_NAME" ]; then
   BODY=$(format_body "$TOOL_NAME" "$TRANSCRIPT")
 else
-  # Neither strategy could identify the tool — pass message through.
+  # No strategy could identify the tool — pass message through.
   # Empty message suppresses the notification (notify_visual no-ops on empty).
   BODY="$MESSAGE"
 fi

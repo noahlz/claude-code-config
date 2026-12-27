@@ -55,8 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/post-exit-plan-mode.sh",
-            "continueOnBlock": true
+            "command": "~/.claude/hooks/post-exit-plan-mode.sh"
           }
         ]
       }

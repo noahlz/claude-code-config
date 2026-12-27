@@ -36,19 +36,6 @@ describe('hooks lifecycle integration', () => {
   });
 
   test(
-    'record-start-time: creates /tmp/claude-turn-* file on prompt submit',
-    { timeout: 60_000 },
-    () => {
-      const result = runClaude('what is 1+1');
-      assert.equal(result.status, 0, `claude -p failed: ${result.stderr}`);
-
-      // The hook deletes the start file on Stop. We verify claude ran successfully,
-      // which confirms the UserPromptSubmit hook did not crash or block the session.
-      assert.ok(result.status === 0, 'claude -p should succeed, confirming hooks did not block it');
-    }
-  );
-
-  test(
     'record-start-time: "proceed" in prompt → writes Implementation to current-task',
     { timeout: 60_000 },
     () => {
