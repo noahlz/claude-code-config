@@ -8,8 +8,9 @@ Adapted from the `brainstorming` skill in Superpowers v6.4.1
 (https://github.com/obra/superpowers), Copyright (c) 2025 Jesse Vincent,
 MIT License – see LICENSE in this directory.
 
-Changes: the architectural path ends at an approved spec, then implementation
-via subagents (no writing-plans handoff, no plan mode). Specs go to
+Changes: the architectural path ends at an approved spec, then implementation,
+with subagents only for large, independent tasks (no writing-plans handoff,
+no plan mode). Specs go to
 `.claude/plans/` and are not auto-committed. Visual companion replaced
 with the Claude Desktop built-in browser when available. Spec reviewer
 prompt removed.
