@@ -64,6 +64,9 @@ echo ""
 cleanup_stale_links "$CLAUDE_DIR/rules" "rules"
 cleanup_stale_links "$CLAUDE_DIR/references" "references"
 cleanup_stale_links "$CLAUDE_DIR/agents" "agents"
+cleanup_stale_links "$CLAUDE_DIR/hooks" "hooks"
+cleanup_stale_links "$CLAUDE_DIR/output-styles" "output-styles"
+cleanup_stale_links "$CLAUDE_DIR/skills" "skills"
 
 link CLAUDE-user.md CLAUDE.md
 

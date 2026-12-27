@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "Use before creating features, building components, or changing behavior in ways that involve design choices. Explores user intent, requirements and design before implementation. Skip for small edits the user has already specified."
 ---
 
 <!--
@@ -14,7 +14,7 @@ no plan mode). Specs go to
 `.claude/plans/` and are not auto-committed. Visual companion replaced
 with the Claude Desktop built-in browser when available. Spec reviewer
 prompt, process flowchart, red flags table, and general design advice
-removed.
+removed. Trigger description narrowed to skip small specified edits.
 -->
 
 # Brainstorming Ideas Into Designs
@@ -179,6 +179,7 @@ is the whole process.
 
 - Write the validated spec to `.claude/plans/YYYY-MM-DD-<topic>-design.md`. **NOT** to `docs/`.
 - Only pseudocode and type signatures in the spec. Not full implementation code.
+- Mark commit points in the spec, following the git commit policy.
 - Do not commit the spec.
 
 **Spec Self-Review:**
