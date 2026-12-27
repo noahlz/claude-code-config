@@ -95,7 +95,7 @@ override it:
 - **Architectural** — new projects, new subsystems, changes that
   restructure how components fit together or alter interfaces others
   depend on. Follow the full process: questions, approaches, sectioned
-  design, written spec, then implementation via subagents.
+  design, written spec, then implementation.
 
 When in doubt between two paths, take the heavier one. The ratchet is
 one-way: hidden complexity discovered mid-task upgrades the path —
@@ -148,7 +148,7 @@ your path and complete them in order.
 5. **Write spec** — save to `.claude/plans/YYYY-MM-DD-<topic>-design.md`
 6. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 7. **User reviews written spec** — ask user to review the spec file before proceeding
-8. **Implement** — break the spec into tasks and dispatch subagents per `references/subagent-development.md`
+8. **Implement** — break the spec into tasks (see Implementation below)
 
 ## Process Flow
 
@@ -169,7 +169,7 @@ digraph brainstorming {
     "Write spec" [shape=box];
     "Spec self-review\n(fix inline)" [shape=box];
     "User reviews spec?" [shape=diamond];
-    "Implement via subagents" [shape=doublecircle];
+    "Implement from spec" [shape=doublecircle];
     "Hidden complexity? Upgrade path" [shape=box];
 
     "Classify: spike / bounded / architectural" -> "Present question + probe (2-3 sentences)" [label="spike"];
@@ -190,12 +190,12 @@ digraph brainstorming {
     "Write spec" -> "Spec self-review\n(fix inline)";
     "Spec self-review\n(fix inline)" -> "User reviews spec?";
     "User reviews spec?" -> "Write spec" [label="changes requested"];
-    "User reviews spec?" -> "Implement via subagents" [label="approved"];
+    "User reviews spec?" -> "Implement from spec" [label="approved"];
 }
 ```
 
-**Terminal states are path-bound.** Architectural: implementation via
-subagents, driven directly from the approved spec. Bounded: after
+**Terminal states are path-bound.** Architectural: implementation,
+driven directly from the approved spec. Bounded: after
 approval, implementation proceeds directly through the normal
 development workflow. Spike: the terminal state is a reported
 recommendation.
@@ -271,13 +271,14 @@ After writing the spec document, look at it with fresh eyes:
 Fix any issues inline. No need to re-review — just fix and move on.
 
 **User Review Gate:**
-After the spec review loop passes, ask the user to review the written spec before proceeding:
+After the spec self-review, ask the user to review the written spec before proceeding:
 
 > "Spec written to `<path>`. Please review it and let me know if you want to make any changes before I start implementation."
 
-Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+Wait for the user's response. If they request changes, make them and repeat the self-review. Only proceed once the user approves.
 
 **Implementation:**
 
-- Break the spec into tasks (todo list, not a plan document) and dispatch subagents per `references/subagent-development.md`.
+- Break the spec into tasks (todo list, not a plan document).
+- Dispatch subagents for large tasks that are independent of each other. Do work you could finish in a handful of tool calls yourself. When you dispatch, follow `~/.claude/references/subagent-development.md`.
 - Do not invoke planning skills or enter plan mode.

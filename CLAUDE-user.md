@@ -1,8 +1,8 @@
-# Required Reading Before You Act
+# Required Reading
 
-**STOP.** If your next action matches any trigger below, you MUST read the linked file BEFORE acting. Do not skip. Do not summarize from memory. Read the file.
+Before an action in this table, read the linked file unless it is already in context.
 
-| Before you... | You MUST read |
+| Before you... | Read |
 |---------------|---------------|
 | Write or edit code | [`./references/coding.md`](./references/coding.md) |
 | Write or fix tests | [`./references/testing.md`](./references/testing.md) |
