@@ -1,5 +1,7 @@
 # Coding
 
+Always dispatch coding beyond 1–5 line edits to a coder-* agent, on any model. This is a standing request to use subagents.
+
 ## Comments
 
 DO add comments that:
