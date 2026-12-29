@@ -2,14 +2,9 @@
 
 ## Dispatch Rules
 
-During spec implementation, make small edits in the main chat, meaning work you could finish in a handful of tool calls. Dispatch a `coder-*` subagent for large independent tasks or bulk mechanical changes.
+In the main chat, make small edits yourself, meaning work you could finish in a handful of tool calls. Dispatch a `coder-*` subagent for large independent tasks or bulk mechanical changes.
 
-Include this block verbatim at the top of every subagent prompt:
-
-> **Subagent constraints – follow these exactly:**
-> - Read-only git (`status`, `diff`, `log`, `show`) is always fine. Inside a worktree you may `git add`/`git commit` to that worktree's branch as checkpoints, using plain `git commit` and not a commit skill; outside one, do not commit. Never `push`, `merge`, `rebase`, `reset --hard`, or `clean -fdx`, and never make the closing commit – the user does that.
-
-For `coder-sonnet` and `coder-opus`, add this line to the block:
+For `coder-sonnet` and `coder-opus`, add this line to the prompt:
 
 > - Write tests alongside implementation code, not separately.
 

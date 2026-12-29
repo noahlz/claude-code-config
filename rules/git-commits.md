@@ -12,7 +12,8 @@
 
 - `git push`, unless the user asks for it. Never force-push.
 - The final commit that closes a session's work, unless the user asks for it. Otherwise stop when the branch is ready and hand it to the user.
-- `merge`, `rebase`, branch deletion, `reset --hard`, `clean -fdx`, or anything else that leaves the working tree or rewrites shared history – unless the user asks for it by name.
+- `merge`, `rebase`, branch deletion, or anything else that rewrites shared history, unless the user asks for it by name.
+- `reset --hard` or `clean -fdx`. A hook blocks these, so ask the user to run them.
 
 ## In specs, plans, and prompts
 
