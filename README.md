@@ -20,14 +20,13 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 
 [`skills/brainstorming`](./skills/brainstorming) is adapted from the `brainstorming` skill in [Superpowers](https://github.com/obra/superpowers) v6.4.1 by Jesse Vincent, used under the [MIT License](./skills/brainstorming/LICENSE).
 
-**Why:** I used Superpowers for its brainstorm → spec flow, but with current models the rest of it – implementation plans, plan execution, the session-start hook that pushes a skill check on every turn – is overhead. Claude can break an approved spec into tasks and drive subagents directly. So I dropped the plugin and kept only brainstorming.
+**Why:** I used Superpowers for its brainstorm → spec flow, but with current models the process around the conversation is overhead. Whether to write a spec or a plan is decided in the session. So I dropped the plugin and kept only the interactive brainstorming.
 
 **Changes from upstream:**
 
-- The architectural path ends at an approved spec, then goes straight to implementation, with subagents only for large, independent tasks. No `writing-plans` handoff, no plan mode.
-- Specs are saved to `.claude/plans/` and not auto-committed.
-- Visual companion (browser server), spec reviewer prompt, process flowchart, red flags table, and general design advice removed.
-- Trigger description narrowed to skip small edits the user has already specified.
+- Runs only when I type `/brainstorming` (`disable-model-invocation: true`).
+- Reduced to the conversation: clarify intent, ask one question at a time, compare approaches, and summarize the decisions.
+- Request classification, approval gates, checklists, specs, and implementation steps removed.
 
 ## Hooks
 
