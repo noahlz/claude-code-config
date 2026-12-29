@@ -11,5 +11,4 @@ DO NOT add comments that merely restate the next line.
 
 ## IDE Integration
 
-Use IDE/LSP tools (goToDefinition, findReferences) before Search/Grep/Find.
-Fall back to standard tools only if LSP returns no results.
+For symbol lookups in code, prefer IDE/LSP tools (goToDefinition, findReferences) over text search.

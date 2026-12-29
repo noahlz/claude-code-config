@@ -19,9 +19,8 @@ Sizing is the dispatcher's job, not the subagent's.
 
 State the objective, the exact files or sites, the expected output, and the check to run.
 
-### Pre-read before dispatch
-
-Read files the task will touch. Include relevant excerpts (type signatures, function signatures, affected logic) in the subagent prompt. Don't make subagents re-discover context you already have.
+- `coder-haiku`: read the files first and include the relevant excerpts (type signatures, function signatures, affected logic).
+- `coder-sonnet` / `coder-opus`: give paths plus anything you already know that they would otherwise have to rediscover.
 
 ### Testing
 
@@ -34,11 +33,5 @@ Ask the user before creating worktrees. Use isolated worktrees for parallel suba
 
 ## REVIEW RULES
 
-### Mechanical tasks – skip both spec review and code quality review
-
-Tasks that only connect existing pieces without introducing new logic (e.g. find-replace renames, updating imports). Verify with `grep` instead.
-
-### Logic changes – require spec review. Structural changes – require code quality review.
-
-- Combine spec + quality review into one pass for small modules (under ~400 lines, 3 or fewer files).
+- Review logic and structural changes. Check mechanical ones (renames, import updates) with `grep`.
 - Make small review fixes in the main chat. If the fixes are large enough to dispatch, send them all to one subagent with every issue listed.
