@@ -33,7 +33,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
-- Block force pushes and other destructive git commands, and ask before any merge, rebase, or branch deletion (local or remote)
+- Block force pushes and other destructive git commands, and ask before any merge that commits, rebase, or branch deletion (local or remote)
 - Block pushing a branch or opening a PR without a cost trailer, in repos that already use one
 - Block subagents from running on Fable, whether requested or inherited from the session
 - Send notifications at the end of long-running turns
