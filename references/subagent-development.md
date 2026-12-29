@@ -24,8 +24,7 @@ State the objective, the exact files or sites, the expected output, and the chec
 
 ### Testing
 
-- When subagents modify existing test expectations, those changes MUST also be reviewed.
-- Test-quality review covers both new tests and modified assertions.
+Review new tests and any changes subagents make to existing test expectations.
 
 ## WORKTREE POLICY
 

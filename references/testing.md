@@ -5,7 +5,6 @@
 - Factor shared setup, execution, and assertion logic into helpers, fixtures, or base classes.
 - Use table-driven / parameterized tests for 6+ input/output combinations of the same function.
 - Each test asserts one behavior; name it after that behavior, not the method under test.
-- No duplicated setup or assertions – if copying, extract.
 
 ## Test Execution
 
