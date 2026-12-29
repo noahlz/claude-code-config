@@ -8,11 +8,21 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 
 **Keep `CLAUDE.md` minimal** - a set of focused [rules](./rules) [beats a sprawling prompt](https://arxiv.org/abs/2602.11988).
 
+**Write down preferences, not process.** Rules cover what the model can't infer: my preferences, permissions, and facts about my machine. How to approach the work is decided in the session. Microsoft's [Freehand](https://microsoft.github.io/FreeHand/) paper makes the case for this: it reports that fixed harness presets help weaker models but hold back frontier ones.
+
 **Use hooks, not prompt instructions.** Hard rules belong in hooks, not "reminders" to the LLM. Hooks are enforced mechanically. Instructions are mere suggestions that waste context (and tokens!).
 
-**Cross-platform notifications for long tasks.** Get alerted when Claude finishes long-running work. Configurable and customizable — see [Notifications](#notifications).
+**Cross-platform notifications for long tasks.** Get alerted when Claude finishes long-running work. Configurable and customizable – see [Notifications](#notifications).
 
-**Terse output style** Use flat language, avoid synchopatic filler phrases ("Great idea!", "You're absolutely right!"). Summarize edits concisely. Less noise, direct feedback.
+**Terse output style** Use flat language, avoid sycophantic filler phrases ("Great idea!", "You're absolutely right!"). Summarize edits concisely. Less noise, direct feedback.
+
+## Layout
+
+- [`CLAUDE-user.md`](./CLAUDE-user.md) – installed as `~/.claude/CLAUDE.md`. Says which reference to read when, and which models to use for subagents.
+- [`rules/`](./rules) – loaded in every session: git commits, feedback, punctuation.
+- [`references/`](./references) – read only when needed: coding, testing, subagents, npm.
+- [`agents/`](./agents) – subagents that set their own model. `coder-haiku`, `coder-sonnet`, and `coder-opus` take coding work that needs increasing judgment, and `judge-opus` makes decisions that nothing later would catch.
+- [`hooks/`](./hooks), [`skills/`](./skills), and [`output-styles/`](./output-styles)
 
 ## Skills
 
@@ -28,26 +38,34 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 - Reduced to the conversation: clarify intent, ask one question at a time, compare approaches, and summarize the decisions.
 - Request classification, approval gates, checklists, specs, and implementation steps removed.
 
+### `set-voice`
+
+[`skills/set-voice`](./skills/set-voice) lists, picks, or randomizes the macOS voice used for [audio notifications](#voice-customization-macos).
+
 ## Hooks
 
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
-- Block force pushes and other destructive git commands, and ask before any merge that commits, rebase, or branch deletion (local or remote)
-- Block pushing a branch or opening a PR without a cost trailer, in repos that already use one
+- Block force pushes and other destructive git commands, and ask before rebases, branch deletions (local or remote), and merges that aren't just staged
+- Block pushing a branch or opening a PR without a cost trailer, in repos that already use one. The trailer comes from the `commit-with-costs` skill in my separate `dev-workflow` plugin. Put `SKIP_COST_CHECK=1` in front of the command to skip the check
 - Block subagents from running on Fable, whether requested or inherited from the session
-- Send notifications at the end of long-running turns
+- Send notifications for long-running turns, failed turns, and plans ready for review
 - Fire OS notifications for permission prompts (macOS)
 
 ## Notifications
+
+All notifications are off inside Claude Desktop.
 
 ### Stop-notification (long-running turns)
 
 When Claude finishes a turn, a notification fires if it took longer than `CLAUDE_NOTIFICATION_THRESHOLD` (default 120s). Set via `CLAUDE_NOTIFICATION_METHOD`:
 
-- **macOS**: `say` (audio, default) – reads completion message aloud. Set to `notification` for visual popup via `osascript`. Disabled inside Claude Desktop.
+- **macOS**: `say` (audio, default) – reads completion message aloud. Set to `notification` for visual popup via `osascript`.
 - **Windows**: `BurntToast` PowerShell popup (if available); silently skipped otherwise.
 - **Linux**: Silently skipped.
+
+Failed turns and plans ready for review use the same method but always notify, whatever the threshold.
 
 ### Permission-prompt notifications (macOS)
 
@@ -72,11 +90,11 @@ If you want to use it:
 3. Edit `install.sh` to check for your own username instead of `noahlz`
 4. Run `./install.sh` from your fork
 
-*Running someone else's Claude Code config without reviewing it first is a bad idea — hooks run automatically and can have broad system access.*
+*Running someone else's Claude Code config without reviewing it first is a bad idea – hooks run automatically and can have broad system access.*
 
 ### Prerequisites
 
-- Node.js >= 18 (installation and test suite)
+- Node.js >= 20.11 (installation and test suite)
 - `jq` and `perl` (hooks)
 - macOS, Windows, or Linux (notifications are cross-platform)
 
@@ -88,7 +106,9 @@ cd claude-code-config
 ./install.sh
 ```
 
-The script creates symlinks into your `~/.claude/` (Claude user home) into files in the repo. If a file already exists at a target path, it is backed up as `<filename>.bak` before being replaced. Running it again on already-linked files is safe — those are silently skipped.
+The script creates symlinks into your `~/.claude/` (Claude user home) into files in the repo. If a file already exists at a target path, it is backed up as `<filename>.bak` before being replaced. Running it again on already-linked files is safe – those are skipped.
+
+It also changes `~/.claude/settings.json`: it **replaces the whole `hooks` block** with `settings.hooks.json` and sets `outputStyle` to `terse`. The previous file is saved as `settings.json.bak`, which each run overwrites.
 
 ## Testing
 
