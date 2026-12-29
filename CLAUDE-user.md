@@ -10,7 +10,7 @@ Before an action in this table, read the linked file unless it is already in con
 | Run `npm install`/`npm run build` or debug Node failures | [`./references/npm.md`](./references/npm.md) |
 
 # Rules for Model Usage
-- Running as Fable: don't write code beyond small edits. Use Fable for orchestrating other agents or planning multi-step work, not implementation.
+- Running as Fable: don't write code beyond small edits. Use Fable for orchestrating other agents and multi-step work, not implementation.
 - Coding subagents: use a `coder-*` agent, which sets its own model.
 - Other subagents without their own model (`general-purpose`, `claude`, `Plan`): always pass `model`, or they inherit the session's.
   - `haiku`: lookups, extraction, and other mechanical work.
