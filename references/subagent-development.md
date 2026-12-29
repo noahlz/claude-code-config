@@ -30,6 +30,8 @@ Review new tests and any changes subagents make to existing test expectations.
 
 Ask the user before creating worktrees. Use isolated worktrees for parallel subagents to prevent conflicts.
 
+When a subagent works in an existing worktree, put that worktree's path in its prompt, and no other worktree's. Cost tracking uses the path to assign the subagent's usage.
+
 ## REVIEW RULES
 
 - Review logic and structural changes. Check mechanical ones (renames, import updates) with `grep`.
