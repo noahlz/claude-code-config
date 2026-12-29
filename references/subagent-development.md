@@ -2,14 +2,9 @@
 
 ## Dispatch Rules
 
-During spec implementation, make small edits in the main chat, meaning work you could finish in a handful of tool calls. Dispatch a `coder-*` subagent for large independent tasks or bulk mechanical changes.
+In the main chat, make small edits yourself, meaning work you could finish in a handful of tool calls. Dispatch a `coder-*` subagent for large independent tasks or bulk mechanical changes.
 
-Include this block verbatim at the top of every subagent prompt:
-
-> **Subagent constraints – follow these exactly:**
-> - Read-only git (`status`, `diff`, `log`, `show`) is always fine. Inside a worktree you may `git add`/`git commit` to that worktree's branch as checkpoints, using plain `git commit` and not a commit skill; outside one, do not commit. Never `push`, `merge`, `rebase`, `reset --hard`, or `clean -fdx`, and never make the closing commit – the user does that.
-
-For `coder-sonnet` and `coder-opus`, add this line to the block:
+For `coder-sonnet` and `coder-opus`, add this line to the prompt:
 
 > - Write tests alongside implementation code, not separately.
 
@@ -24,14 +19,12 @@ Sizing is the dispatcher's job, not the subagent's.
 
 State the objective, the exact files or sites, the expected output, and the check to run.
 
-### Pre-read before dispatch
-
-Read files the task will touch. Include relevant excerpts (type signatures, function signatures, affected logic) in the subagent prompt. Don't make subagents re-discover context you already have.
+- `coder-haiku`: read the files first and include the relevant excerpts (type signatures, function signatures, affected logic).
+- `coder-sonnet` / `coder-opus`: give paths plus anything you already know that they would otherwise have to rediscover.
 
 ### Testing
 
-- When subagents modify existing test expectations, those changes MUST also be reviewed.
-- Test-quality review covers both new tests and modified assertions.
+Review new tests and any changes subagents make to existing test expectations.
 
 ## WORKTREE POLICY
 
@@ -39,11 +32,5 @@ Ask the user before creating worktrees. Use isolated worktrees for parallel suba
 
 ## REVIEW RULES
 
-### Mechanical tasks – skip both spec review and code quality review
-
-Tasks that only connect existing pieces without introducing new logic (e.g. find-replace renames, updating imports). Verify with `grep` instead.
-
-### Logic changes – require spec review. Structural changes – require code quality review.
-
-- Combine spec + quality review into one pass for small modules (under ~400 lines, 3 or fewer files).
+- Review logic and structural changes. Check mechanical ones (renames, import updates) with `grep`.
 - Make small review fixes in the main chat. If the fixes are large enough to dispatch, send them all to one subagent with every issue listed.
