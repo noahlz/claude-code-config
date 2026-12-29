@@ -14,6 +14,14 @@
 - `merge`, `rebase`, branch deletion, or anything else that rewrites shared history, unless the user asks for it by name.
 - `reset --hard` or `clean -fdx`. A hook blocks these, so ask the user to run them.
 
+## Cost tracking
+
+The user prefers to track what the work cost, in a `Claude-Cost-Metrics` commit trailer added with the `dev-workflow:commit-with-costs` skill.
+
+- One trailer per branch is enough, since it covers all cost since the last one. Put it on the last commit before the first push, because amending a pushed commit needs a force push.
+- When the user asks for a commit, push, or PR without mentioning costs and you are in doubt, ask whether to include them.
+- Subagent checkpoint commits don't carry the trailer.
+
 ## In subagent prompts
 
 Say whether the subagent commits, and at which points. If the prompt doesn't say, the subagent does not commit.

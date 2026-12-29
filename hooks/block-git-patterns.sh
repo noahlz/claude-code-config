@@ -1,7 +1,8 @@
 #!/bin/bash
 # Enforces rules/git-commits.md on Bash calls:
 # - Destructive git commands are blocked (exit 2).
-# - Merging, rebasing, and deleting branches (local or remote) prompt the user ("ask").
+# - Merging, rebasing, and deleting branches (local or remote) prompt the user ("ask"). Merges that
+#   only stage (--no-ff --no-commit) and `merge --abort` don't, since neither creates a commit.
 # - Plain pushes run without a prompt: a hook can't tell whether the user asked for one, so the
 #   policy covers that.
 
@@ -9,12 +10,6 @@
 source "$(dirname "$(readlink -f "$0")")/command-lib.sh"
 
 COMMAND=$(read_command)
-
-# `git` where a command can start, after any env vars or wrappers, plus global options such as
-# `-C dir`. Anchoring here keeps searches for "git push" from matching.
-PREFIX='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|timeout[[:space:]]+[^[:space:]]+|command|env|sudo|time|then|do|else|!|\{)[[:space:]]+'
-VALUE="(\"[^\"]*\"|'[^']*'|[^[:space:]]+)"
-GIT="(^|[;&|(])[[:space:]]*($PREFIX)*([^[:space:];&|(]*/)?git([[:space:]]+(-[Cc][[:space:]]+$VALUE|-[^[:space:]]+))*[[:space:]]+"
 
 FORCE='(--force|-[a-zA-Z]*f[a-zA-Z]*)'
 DELETE='(--delete|-[a-zA-Z]*d[a-zA-Z]*)'
@@ -42,7 +37,14 @@ for pattern in "${BLOCKED_PATTERNS[@]}"; do
   fi
 done
 
-if echo "$COMMAND" | grep -qE "${GIT}${ASK_PATTERN}${END}"; then
+# Rename the exempt merges so that ASK_PATTERN misses them but still sees the rest of the command.
+# --no-commit needs --no-ff, because a fast-forward moves the branch anyway.
+ASK_COMMAND=$(echo "$COMMAND" | sed -E \
+  -e "s/merge${ARGS}--no-ff${ARGS}--no-commit${END}/merge-staged\\3/g" \
+  -e "s/merge${ARGS}--no-commit${ARGS}--no-ff${END}/merge-staged\\3/g" \
+  -e "s/merge[[:space:]]+--abort${END}/merge-abort\\1/g")
+
+if echo "$ASK_COMMAND" | grep -qE "${GIT}${ASK_PATTERN}${END}"; then
   jq -n '{hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "ask",
