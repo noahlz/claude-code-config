@@ -26,6 +26,10 @@
             "type": "command",
             "command": "~/.claude/hooks/block-bash-patterns.sh",
             "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/require-cost-trailer.sh"
           }
         ]
       },

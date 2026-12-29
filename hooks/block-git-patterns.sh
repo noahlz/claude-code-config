@@ -10,12 +10,6 @@ source "$(dirname "$(readlink -f "$0")")/command-lib.sh"
 
 COMMAND=$(read_command)
 
-# `git` where a command can start, after any env vars or wrappers, plus global options such as
-# `-C dir`. Anchoring here keeps searches for "git push" from matching.
-PREFIX='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|timeout[[:space:]]+[^[:space:]]+|command|env|sudo|time|then|do|else|!|\{)[[:space:]]+'
-VALUE="(\"[^\"]*\"|'[^']*'|[^[:space:]]+)"
-GIT="(^|[;&|(])[[:space:]]*($PREFIX)*([^[:space:];&|(]*/)?git([[:space:]]+(-[Cc][[:space:]]+$VALUE|-[^[:space:]]+))*[[:space:]]+"
-
 FORCE='(--force|-[a-zA-Z]*f[a-zA-Z]*)'
 DELETE='(--delete|-[a-zA-Z]*d[a-zA-Z]*)'
 WHOLE_TREE='(\./?|:/)'

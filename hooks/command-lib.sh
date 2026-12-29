@@ -5,6 +5,13 @@
 ARGS='[[:space:]]([^;&|]*[[:space:]])?'
 END='([[:space:];&|)"'\'']|$)'
 
+# Where a command can start, after any env vars or wrappers. Anchoring here keeps searches for
+# "git push" from matching.
+START='(^|[;&|(])[[:space:]]*(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|timeout[[:space:]]+[^[:space:]]+|command|env|sudo|time|then|do|else|!|\{)[[:space:]]+)*'
+VALUE="(\"[^\"]*\"|'[^']*'|[^[:space:]]+)"
+# `git` plus global options such as `-C dir`.
+GIT="${START}([^[:space:];&|(]*/)?git([[:space:]]+(-[Cc][[:space:]]+$VALUE|-[^[:space:]]+))*[[:space:]]+"
+
 # Prints the command from hook input on stdin, without text that only describes commands:
 # heredoc bodies and quoted -m/--title/--body values. Heredocs on a line that runs a shell are
 # kept, since the shell executes them. Without perl, the command is printed unstripped.
