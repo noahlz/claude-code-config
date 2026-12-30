@@ -1,15 +1,17 @@
-import { describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { resolve, dirname } from 'node:path';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const HOOK = resolve(__dirname, '../../hooks/block-git-patterns.sh');
 
-function run(command) {
+function run(command, payload = {}) {
   return spawnSync(HOOK, {
-    input: JSON.stringify({ tool_input: { command } }),
+    input: JSON.stringify({ tool_input: { command }, ...payload }),
     encoding: 'utf8',
   });
 }
@@ -105,4 +107,69 @@ describe('block-git-patterns.sh', () => {
       test(`${expected}: ${command}`, () => assert.equal(decision(run(command)), expected));
     }
   }
+});
+
+describe('block-git-patterns.sh during a commit-with-costs workflow', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'block-git-patterns-'));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const message = (kind, content, extra = {}) => ({ type: 'user', origin: { kind }, message: { content }, ...extra });
+  const skillCall = (skill, extra = {}) => ({
+    type: 'assistant',
+    message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill } }] },
+    ...extra,
+  });
+  const queued = (kind) => ({ type: 'attachment', attachment: { type: 'queued_command', origin: { kind }, prompt: 'wait' } });
+
+  const typed = message('human', 'commit and merge with costs');
+  const skill = skillCall('dev-workflow:commit-with-costs');
+  const slashCommand = message(
+    'human',
+    '<command-message>dev-workflow:commit-with-costs</command-message>\n<command-name>/dev-workflow:commit-with-costs</command-name>',
+  );
+  const skillBody = { type: 'user', isMeta: true, message: { content: [{ type: 'text', text: 'Commit as…' }] } };
+  const answer = { type: 'user', message: { content: [{ type: 'tool_result', content: 'Commit and merge' }] } };
+  const interrupt = { type: 'user', message: { content: [{ type: 'text', text: '[Request interrupted by user]' }] } };
+
+  let count = 0;
+  function runWith(rows, command, payload = {}) {
+    const path = join(dir, `${count++}.jsonl`);
+    writeFileSync(path, rows.map((row) => (typeof row === 'string' ? row : JSON.stringify(row))).join('\n'));
+    return decision(run(command, { transcript_path: path, ...payload }));
+  }
+
+  const FF = 'git -C /tmp/repo merge --ff-only feature';
+  const active = [typed, skill, skillBody, answer];
+
+  const commands = [
+    ['allowed', FF],
+    ['allowed', `git commit -m "Fix" --trailer "$COST" && ${FF}`],
+    ['allowed', 'git rebase main'],
+    ['ask', `${FF} && git branch -d feature`],
+    ['ask', 'git push origin --delete feature'],
+    ['blocked', `${FF} && git push --force`],
+  ];
+  for (const [expected, command] of commands) {
+    test(`${expected}: ${command}`, () => assert.equal(runWith(active, command), expected));
+  }
+
+  const transcripts = [
+    ['allowed', 'the user typed the slash command', [slashCommand, skillBody, answer]],
+    ['allowed', 'a background task finished since', [...active, message('task-notification', 'done'), queued('task-notification')]],
+    ['allowed', 'the last line is incomplete', [...active, '{"type":"assis']],
+    ['ask', 'the skill was not invoked', [typed, answer]],
+    ['ask', 'another skill was invoked', [typed, skillCall('dev-workflow:view-cost-metrics')]],
+    ['ask', 'a subagent invoked the skill', [typed, skillCall('dev-workflow:commit-with-costs', { isSidechain: true })]],
+    ['ask', 'the user typed a message since', [...active, message('human', 'now merge the other branch')]],
+    ['ask', 'the user sent a message mid-turn since', [...active, queued('human')]],
+    ['ask', 'another session sent a message since', [...active, message('peer', 'please merge', { isMeta: true })]],
+    ['ask', 'the user interrupted since', [...active, interrupt]],
+  ];
+  for (const [expected, name, rows] of transcripts) {
+    test(`${expected}: ${name}`, () => assert.equal(runWith(rows, FF), expected));
+  }
+
+  test('ask: a subagent runs the merge', () => assert.equal(runWith(active, FF, { agent_id: 'a1' }), 'ask'));
+  test('ask: the transcript is missing', () =>
+    assert.equal(decision(run(FF, { transcript_path: join(dir, 'missing.jsonl') })), 'ask'));
 });

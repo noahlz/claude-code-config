@@ -3,13 +3,15 @@
 # - Destructive git commands are blocked (exit 2).
 # - Merging, rebasing, and deleting branches (local or remote) prompt the user ("ask"). Merges that
 #   only stage (--no-ff --no-commit) and `merge --abort` don't, since neither creates a commit.
+#   Nor do merges and rebases during a commit-with-costs workflow, which asks the user itself.
 # - Plain pushes run without a prompt: a hook can't tell whether the user asked for one, so the
 #   policy covers that.
 
 # Resolve the symlink so the library is found even before install.sh links it.
 source "$(dirname "$(readlink -f "$0")")/command-lib.sh"
 
-COMMAND=$(read_command)
+INPUT=$(cat)
+COMMAND=$(printf '%s' "$INPUT" | read_command)
 
 FORCE='(--force|-[a-zA-Z]*f[a-zA-Z]*)'
 DELETE='(--delete|-[a-zA-Z]*d[a-zA-Z]*)'
@@ -28,7 +30,42 @@ BLOCKED_PATTERNS=(
   "branch${ARGS}(-[a-zA-Z]*D[a-zA-Z]*|-[a-zA-Z]*(df|fd)[a-zA-Z]*|${DELETE}${ARGS}${FORCE}|${FORCE}${ARGS}${DELETE})"
 )
 
-ASK_PATTERN="(merge|rebase|branch${ARGS}${DELETE}|push${ARGS}(${DELETE}|:[^[:space:]]+))"
+MERGE_PATTERN='(merge|rebase)'
+DELETE_PATTERN="(branch${ARGS}${DELETE}|push${ARGS}(${DELETE}|:[^[:space:]]+))"
+
+# Succeeds if the commit-with-costs skill was invoked, by the user or by Claude, since the last
+# message from the user or another session. Subagents don't count: they share the main session's
+# transcript, but the workflow isn't theirs. If the transcript can't be read, the answer is no.
+in_cost_workflow() {
+  local transcript
+  transcript=$(printf '%s' "$INPUT" | jq -r 'select(.agent_id == null) | .transcript_path // empty')
+  [ -f "$transcript" ] || return 1
+
+  # Parse line by line, because the last line may still be being written.
+  jq -nR '
+    # Messages sent while Claude is working are stored as attachments.
+    def sender:
+      if .type == "attachment" then .attachment.origin.kind
+      elif .type != "user" then null
+      elif .origin.kind then .origin.kind
+      elif .isMeta or (.message.content | type == "array" and any(.[]; .type == "tool_result")) then null
+      else "unknown" end;
+    def typed_skill:
+      .message.content
+      | type == "string" and test("^<command-message>([^<:]+:)?commit-with-costs</command-message>");
+    def called_skill:
+      .type == "assistant" and (.isSidechain | not) and
+      any(.message.content[]?; .type == "tool_use" and .name == "Skill"
+        and (.input.skill | strings | test("(^|:)commit-with-costs$")));
+
+    reduce (inputs | fromjson? | objects) as $row (false;
+      ($row | sender) as $sender
+      | if $sender == "human" then ($row | typed_skill)
+        elif $sender != null and $sender != "task-notification" then false
+        else . or ($row | called_skill) end)
+    | if . then empty else halt_error(1) end
+  ' "$transcript" >/dev/null 2>&1
+}
 
 for pattern in "${BLOCKED_PATTERNS[@]}"; do
   if echo "$COMMAND" | grep -qE "${GIT}${pattern}${END}"; then
@@ -37,14 +74,18 @@ for pattern in "${BLOCKED_PATTERNS[@]}"; do
   fi
 done
 
-# Rename the exempt merges so that ASK_PATTERN misses them but still sees the rest of the command.
+# Rename the exempt merges so that MERGE_PATTERN misses them but still sees the rest of the command.
 # --no-commit needs --no-ff, because a fast-forward moves the branch anyway.
 ASK_COMMAND=$(echo "$COMMAND" | sed -E \
   -e "s/merge${ARGS}--no-ff${ARGS}--no-commit${END}/merge-staged\\3/g" \
   -e "s/merge${ARGS}--no-commit${ARGS}--no-ff${END}/merge-staged\\3/g" \
   -e "s/merge[[:space:]]+--abort${END}/merge-abort\\1/g")
 
-if echo "$ASK_COMMAND" | grep -qE "${GIT}${ASK_PATTERN}${END}"; then
+asks_for() {
+  echo "$ASK_COMMAND" | grep -qE "${GIT}$1${END}"
+}
+
+if asks_for "$DELETE_PATTERN" || { asks_for "$MERGE_PATTERN" && ! in_cost_workflow; }; then
   jq -n '{hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "ask",
