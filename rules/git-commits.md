@@ -6,7 +6,8 @@
 
 - **Read-only git is unrestricted** – `status`, `diff`, `log`, `show`, `rev-parse`, `merge-base` – in the main conversation and in subagents.
 - **Autonomous coding subagents may make checkpoint commits in a long-running worktree** – work in progress, committed to that worktree's own branch at the points the dispatch prompt names. Use plain `git commit`, not a commit skill. Record drift evidence, before/after counts, and deliberate corrections in the message.
-- **The main interactive session commits only when the user asks**, on any branch or worktree. Otherwise stop and report that the work is ready.
+- **Sessions started by another session may make checkpoint commits on the same terms**, if each has its own worktree and branch. This holds even though the user can open them and talk to them.
+- **Any other interactive session commits only when the user asks**, on any branch or worktree. Otherwise stop and report that the work is ready.
 
 ## What agents never do
 
@@ -20,8 +21,8 @@ The user prefers to track what the work cost, in a `Claude-Cost-Metrics` commit 
 
 - One trailer per branch is enough, since it covers all cost since the last one. Put it on the last commit before the first push, because amending a pushed commit needs a force push.
 - When the user asks for a commit, push, or PR without mentioning costs and you are in doubt, ask whether to include them.
-- Subagent checkpoint commits don't carry the trailer.
+- Checkpoint commits by subagents and started sessions don't carry the trailer.
 
-## In subagent prompts
+## In subagent prompts and session briefs
 
-Say whether the subagent commits, and at which points. If the prompt doesn't say, the subagent does not commit.
+Say whether the subagent or started session commits, and at which points. If the prompt or brief doesn't say, it does not commit.
