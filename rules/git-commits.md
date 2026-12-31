@@ -19,7 +19,7 @@
 
 The user prefers to track what the work cost, in a `Claude-Cost-Metrics` commit trailer added with the `dev-workflow:commit-with-costs` skill.
 
-- One trailer per branch is enough, since it covers all cost since the last one. Put it on the last commit before the first push, because amending a pushed commit needs a force push.
+- One trailer is enough for everything before the first push, since it covers all cost since the last one. Put it on the last commit before the first push, because amending a pushed commit needs a force push. After the first push, add a trailer to later commits too.
 - When the user asks for a commit, push, or PR without mentioning costs and you are in doubt, ask whether to include them.
 - Checkpoint commits by subagents and started sessions don't carry the trailer.
 
