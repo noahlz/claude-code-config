@@ -47,7 +47,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
-- Block force pushes and other destructive git commands, and ask before rebases, branch deletions (local or remote), and merges that aren't just staged (the `commit-with-costs` skill's own merges and rebases don't prompt)
+- Block force pushes and other destructive git commands, and ask before rebases, branch deletions (local or remote), and merges that aren't just staged (test merges in a throwaway worktree and the `commit-with-costs` skill's own merges and rebases don't prompt)
 - Block pushing a branch or opening a PR without a cost trailer, in repos that already use one. The trailer comes from the `commit-with-costs` skill in my separate `dev-workflow` plugin. Put `SKIP_COST_CHECK=1` in front of the command to skip the check
 - Block subagents from running on Fable, whether requested or inherited from the session
 - Send notifications for long-running turns, failed turns, and plans ready for review

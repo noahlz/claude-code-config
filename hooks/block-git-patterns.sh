@@ -3,6 +3,7 @@
 # - Destructive git commands are blocked (exit 2).
 # - Merging, rebasing, and deleting branches (local or remote) prompt the user ("ask"). Merges that
 #   only stage (--no-ff --no-commit) and `merge --abort` don't, since neither creates a commit.
+#   Nor do `git -C <dir> merge` calls in a worktree with a detached HEAD, since they move no branch.
 #   Nor do merges and rebases during a commit-with-costs workflow, which asks the user itself.
 # - Plain pushes run without a prompt: a hook can't tell whether the user asked for one, so the
 #   policy covers that.
@@ -67,6 +68,26 @@ in_cost_workflow() {
   ' "$transcript" >/dev/null 2>&1
 }
 
+# Succeeds if the directory, written as in the command, is a worktree with a detached HEAD, or if the
+# command creates it as one. A rebase also detaches HEAD, but its result moves a branch.
+is_detached() {
+  local dir=${1//[\"\']/} git_dir segment
+  if [[ $dir == /* && -e $dir ]]; then
+    git_dir=$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null) || return 1
+    [ ! -d "$git_dir/rebase-merge" ] && [ ! -d "$git_dir/rebase-apply" ] &&
+      ! git -C "$dir" symbolic-ref -q HEAD >/dev/null
+    return
+  fi
+
+  # Compare as text, since the directory can be a shell variable. The `&&` skips the merge if the
+  # worktree couldn't be created.
+  while IFS= read -r segment; do
+    segment=" ${segment//[\"\']/} "
+    [[ $segment =~ [[:space:]](--detach|-d)[[:space:]] && $segment == *" $dir "* ]] && return 0
+  done < <(echo "$COMMAND" | grep -oE "${GIT}worktree[[:space:]]+add[[:space:]][^;&|]*&&")
+  return 1
+}
+
 for pattern in "${BLOCKED_PATTERNS[@]}"; do
   if echo "$COMMAND" | grep -qE "${GIT}${pattern}${END}"; then
     echo "Blocked: 'git ${pattern%%[^a-z]*}' with these arguments is destructive. I can't run this – you'll need to run it yourself in the terminal." >&2
@@ -80,6 +101,17 @@ ASK_COMMAND=$(echo "$COMMAND" | sed -E \
   -e "s/merge${ARGS}--no-ff${ARGS}--no-commit${END}/merge-staged\\3/g" \
   -e "s/merge${ARGS}--no-commit${ARGS}--no-ff${END}/merge-staged\\3/g" \
   -e "s/merge[[:space:]]+--abort${END}/merge-abort\\1/g")
+
+# Do the same for merges on a detached HEAD, unless the command could attach it or use another repo.
+if ! echo "$COMMAND" | grep -qE "${GIT}(checkout|switch|symbolic-ref)${END}|GIT_(DIR|WORK_TREE)="; then
+  while IFS= read -r merge; do
+    dir=${merge#git -C }
+    dir=${dir% merge }
+    if is_detached "$dir"; then
+      ASK_COMMAND=${ASK_COMMAND//"$merge"/git merge-detached }
+    fi
+  done < <(echo "$ASK_COMMAND" | grep -oE "git -C ${VALUE} merge " | sort -u)
+fi
 
 asks_for() {
   echo "$ASK_COMMAND" | grep -qE "${GIT}$1${END}"

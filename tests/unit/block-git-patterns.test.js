@@ -1,7 +1,7 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -172,4 +172,55 @@ describe('block-git-patterns.sh during a commit-with-costs workflow', () => {
   test('ask: a subagent runs the merge', () => assert.equal(runWith(active, FF, { agent_id: 'a1' }), 'ask'));
   test('ask: the transcript is missing', () =>
     assert.equal(decision(run(FF, { transcript_path: join(dir, 'missing.jsonl') })), 'ask'));
+});
+
+describe('block-git-patterns.sh for merges in a throwaway worktree', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'block-git-patterns-'));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const git = (...args) => {
+    const result = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const worktree = (name, ...flags) => {
+    const path = join(dir, name);
+    git('worktree', 'add', '-q', ...flags, path);
+    return path;
+  };
+  git('init', '-q');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false',
+    'commit', '-q', '--no-verify', '--allow-empty', '-m', 'init');
+  const detached = worktree('detached', '--detach');
+  const spaced = worktree('with space', '--detach');
+  const branch = worktree('branch', '-b', 'feature');
+  const rebasing = worktree('rebasing', '--detach');
+  mkdirSync(join(git('-C', rebasing, 'rev-parse', '--absolute-git-dir'), 'rebase-merge'));
+
+  const ADD = 'git worktree add -q --detach $W HEAD';
+  const commands = [
+    ['allowed', `git -C /repo worktree add --detach /tmp/none/merge-349 main && git -C /tmp/none/merge-349 merge --no-ff -m "Merge a (#349)" a`],
+    ['allowed', `W=/tmp/none/m && ${ADD} && git -C $W merge -q --no-edit main && cd $W && npm test`],
+    ['allowed', 'git worktree add --detach "$S/m" HEAD && git -C $S/m merge --no-edit main 2>&1 | tail -1'],
+    ['allowed', 'git worktree add $W --detach && git -C $W merge a && git -C $W merge b'],
+    ['allowed', `git -C ${detached} merge --no-ff feature`],
+    ['allowed', `git -C "${spaced}" merge --no-ff feature`],
+    ['ask', `git -C ${branch} merge main`],
+    ['ask', `git -C ${rebasing} merge main`],
+    ['ask', `git worktree add --detach ${branch} && git -C ${branch} merge main`],
+    ['ask', `git -C ${detached} merge a && git merge a`],
+    ['ask', `git -C ${detached} merge a && git -C ${branch} merge a`],
+    ['ask', `git -C ${detached} merge a && git branch -d a`],
+    ['ask', `git -C ${detached} checkout main && git -C ${detached} merge a`],
+    ['ask', `GIT_DIR=/repo/.git git -C ${detached} merge a`],
+    ['ask', `git -C ${detached} rebase main feature`],
+    ['ask', `${ADD} && git -C $OTHER merge a`],
+    ['ask', `${ADD}; git -C $W merge a`],
+    ['ask', 'git worktree add -b tmp $W && git -C $W merge a'],
+    ['ask', 'git -C /tmp/none/missing merge a'],
+    ['blocked', `git -C ${detached} merge a && git push --force`],
+  ];
+  for (const [expected, command] of commands) {
+    test(`${expected}: ${command.replaceAll(dir, '<dir>')}`, () => assert.equal(decision(run(command)), expected));
+  }
 });
