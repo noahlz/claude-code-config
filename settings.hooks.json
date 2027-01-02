@@ -29,6 +29,11 @@
           },
           {
             "type": "command",
+            "command": "~/.claude/hooks/block-root-scans.sh",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
             "command": "~/.claude/hooks/require-cost-trailer.sh"
           }
         ]

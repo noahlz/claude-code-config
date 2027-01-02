@@ -14,6 +14,8 @@ Skip tests when only docs changed, unless the user asks for them.
 - `npm --silent test > test.log 2>&1`
 - `mvn --quiet --log-file=target/build.log test 2>&1`
 
+**Scratch files:** Run them with plain `node`, or put them in the project's `tmp/` folder. Never point a test runner's root at `/` or the home folder to reach one.
+
 **Log inspection:** Only if exit code ≠ 0. Don't read on success.
 - Search the log for failures first, then read around the matches. Don't read the whole log.
 - Don't re-run tests just to see the output again.

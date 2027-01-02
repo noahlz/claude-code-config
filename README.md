@@ -19,7 +19,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 ## Layout
 
 - [`CLAUDE-user.md`](./CLAUDE-user.md) – installed as `~/.claude/CLAUDE.md`. Says which reference to read when, and which models to use for subagents.
-- [`rules/`](./rules) – loaded in every session: git commits, feedback, punctuation.
+- [`rules/`](./rules) – loaded in every session: git commits, feedback, file searches, punctuation.
 - [`references/`](./references) – read only when needed: coding, testing, subagents, npm.
 - [`agents/`](./agents) – subagents that set their own model. `coder-haiku`, `coder-sonnet`, and `coder-opus` take coding work that needs increasing judgment, and `judge-opus` makes decisions that nothing later would catch.
 - [`hooks/`](./hooks), [`skills/`](./skills), and [`output-styles/`](./output-styles)
@@ -47,6 +47,7 @@ My [Claude Code](https://claude.ai/code) configuration, shared publicly for refe
 Behaviors enforced by hooks:
 
 - Hard block destructive commands such as `rm -rf` and `drop table users`
+- Block recursive searches and test runs that start from `/` or the home folder
 - Block force pushes and other destructive git commands, and ask before rebases, branch deletions (local or remote), and merges that aren't just staged (test merges in a throwaway worktree and the `commit-with-costs` skill's own merges and rebases don't prompt)
 - Block pushing a branch or opening a PR without a cost trailer, in repos that already use one. The trailer comes from the `commit-with-costs` skill in my separate `dev-workflow` plugin. Put `SKIP_COST_CHECK=1` in front of the command to skip the check
 - Block subagents from running on Fable, whether requested or inherited from the session
